@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Review Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1e2a4a;--mut:#5b6b8c;--acc:#4f46e5;--acc2:#06b6d4;--ok:#16a34a;--bad:#dc2626;--card:#fff;--bg:#eef3ff}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:linear-gradient(180deg,#dbeafe,#eef3ff 30%,#fdf4ff);color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:3px solid var(--acc);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .t{font-family:Nunito,sans-serif;font-weight:900;font-size:1.25rem}
+header .sub{color:var(--mut);font-weight:600;font-size:.9rem}
+.hud{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#eef2ff;border:2px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.9rem}
+.wrap{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
+.bar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0%;transition:width .4s}
+.card{background:var(--card);border-radius:20px;box-shadow:0 10px 28px rgba(30,42,74,.12);padding:22px;margin-bottom:18px}
+h2.sec{font-family:Nunito,sans-serif;font-size:1.45rem;margin-bottom:6px}
+.inst{color:var(--mut);font-weight:600;margin-bottom:14px;line-height:1.5}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:14px;padding:12px 22px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 5px 0 #3730a3}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3730a3}
+.btn.alt{background:#fff;color:var(--acc);border:2px solid var(--acc);box-shadow:none}
+.btn.small{padding:8px 14px;font-size:.95rem;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea{width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:11px 13px;font-family:inherit;font-size:1.05rem;font-weight:600}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+/* flashcards — single-card deck, locked size */
+.fcdeck{display:flex;flex-direction:column;align-items:center;gap:14px}
+.fc-card{width:min(860px,94%)!important;height:min(540px,60dvh)!important;aspect-ratio:auto!important;perspective:1000px;cursor:pointer;flex:none}
+@media (max-height:760px) and (min-width:761px){.fc-card{height:min(470px,58dvh)!important}}
+@media (max-width:760px){.fc-card{height:min(460px,56dvh)!important}}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fc-card.flip .fc-in{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.fc-f{background:#fff;border:2px solid #e2e8f0}
+.fc-f img{width:100%;height:66%;object-fit:cover;flex:none}
+.fc-f .fc-hint{padding:10px 14px;font-weight:700;font-size:1.05rem;line-height:1.4;flex:1;min-width:0;overflow:hidden}
+.fc-f .tap{padding:0 14px 10px;color:var(--acc);font-weight:800;font-size:.85rem}
+.fc-b{background:linear-gradient(160deg,#eef2ff,#fdf4ff);border:2px solid var(--acc);transform:rotateY(180deg);padding:16px 18px;overflow-y:auto}
+.fc-b .w{font-family:Nunito,sans-serif;font-size:1.6rem;font-weight:900}
+.fc-b .ipa{color:var(--acc);font-weight:800}
+.fc-b .type{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:800;margin:4px 0}
+.fc-b .vn{background:#fde68a;border-radius:9px;padding:4px 9px;font-weight:800;display:inline-block;margin:4px 0}
+.fc-b p{font-size:1rem;font-weight:600;line-height:1.45;margin-top:5px}
+.fc-b .ex{font-style:italic;color:#334155}
+.spk{background:#fff;border:2px solid var(--acc);color:var(--acc);border-radius:99px;width:34px;height:34px;font-size:1rem;cursor:pointer;vertical-align:middle}
+.fcnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+/* questions */
+.q{border:2px solid #e2e8f0;border-radius:16px;padding:15px 16px;margin-bottom:13px;background:#fff}
+.q .qq{font-weight:800;font-size:1.06rem;line-height:1.45;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid #cbd5e1;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer;background:#f8fafc;text-align:left;font-family:inherit;font-size:1rem}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:#eef2ff}
+.opt.right{border-color:var(--ok);background:#dcfce7}
+.opt.wrong{border-color:var(--bad);background:#fee2e2}
+.exp{display:none;margin-top:10px;background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:11px;padding:9px 12px;font-weight:600;line-height:1.45}
+.exp.show{display:block}
+.passage{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:16px 18px;line-height:1.75;font-size:1.05rem;margin-bottom:14px}
+.passage b{color:var(--acc)}
+.gapin{display:inline-block;width:130px;margin:0 3px;padding:5px 8px;border:2px solid #94a3b8;border-radius:9px;font-size:1rem}
+.gapin.ok{border-color:var(--ok);background:#dcfce7}
+.gapin.no{border-color:var(--bad);background:#fee2e2}
+.transcript{display:none;background:#f0fdf4;border:2px solid #86efac;border-radius:14px;padding:15px 17px;line-height:1.7;margin-top:12px}
+.transcript.show{display:block}
+audio{width:100%;margin:8px 0 14px}
+.mic{background:#dc2626;box-shadow:0 5px 0 #991b1b}
+.mic.rec{background:#7f1d1d;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.heard{background:#f1f5f9;border-radius:11px;padding:10px 13px;font-weight:700;margin-top:9px;min-height:20px}
+.pill{display:inline-block;background:#e0e7ff;border-radius:99px;padding:4px 12px;font-weight:800;margin:3px 4px 3px 0;font-size:.93rem}
+.modelbox{display:none;background:#fdf4ff;border:2px solid #e9d5ff;border-radius:14px;padding:15px 17px;line-height:1.7;margin-top:12px}
+.modelbox.show{display:block}
+.hidden{display:none!important}
+.scorebig{font-family:Nunito,sans-serif;font-size:3rem;font-weight:900;text-align:center;color:var(--acc)}
+table.rep{width:100%;border-collapse:collapse;margin:12px 0}
+table.rep td,table.rep th{border:1.5px solid #e2e8f0;padding:9px 12px;font-weight:700;text-align:left}
+table.rep th{background:#eef2ff}
+.codebox{background:#1e2a4a;color:#a5f3fc;border-radius:12px;padding:13px 15px;font-family:monospace;word-break:break-all;font-weight:700}
+footer{text-align:center;color:var(--mut);font-weight:700;padding:22px 12px 34px;line-height:1.6}
+.verdict{font-weight:800;margin-top:8px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="t" id="gameTitle">🎮 Review Game</div>
+    <div class="sub" id="gameSub">Global Success 10 · Units 1–5 · End of Semester 1</div>
+  </div>
+  <div class="hud">
+    <span class="chip">👤 <span id="hudName">—</span></span>
+    <span class="chip">⭐ Score: <span id="hudScore">0</span>/100</span>
+    <span class="chip">📍 <span id="hudStep">Start</span></span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="bar"><div id="barIn"></div></div>
+  <div id="mainArea"></div>
+</div>
+<footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+<script>
+const DATA = {"meta":{"level":"B1+","n":6,"prefix":"CK1V6","theme":"Sharing chores, music and green living at home","title":"Home Sweet Home"},"flashcards":[{"definition":"To divide the housework between the people in a family so everyone does a fair share.","example":"In our family, we split the chores so nobody does everything alone.","hint":"What do we do when Mum cooks, Dad washes the dishes, and I clean the floor?","ipa":"/splɪt ðə tʃɔːrz/","meaning":"chia việc nhà","type":"phrase","unit":"U1","word":"split the chores"},{"definition":"The usual things you do every day in the same order.","example":"My morning routine starts with making my bed and watering the plants.","hint":"What do you call the same things you do every morning, in the same order?","ipa":"/ruːˈtiːn/","meaning":"thói quen hằng ngày, lịch trình thường ngày","type":"noun","unit":"U1","word":"routine"},{"definition":"Something good that you get from doing an activity.","example":"One benefit of sharing housework is that families have more free time together.","hint":"What is a good thing you get when you help at home every day?","ipa":"/ˈbenɪfɪt/","meaning":"lợi ích","type":"noun","unit":"U1","word":"benefit"},{"definition":"To give your time or help so that something can succeed.","example":"Every member of our family contributes to keeping the house clean.","hint":"What verb means to give your time and help to make family life better?","ipa":"/kənˈtrɪbjuːt/","meaning":"đóng góp","type":"verb","unit":"U1","word":"contribute"},{"definition":"To use something again instead of throwing it away.","example":"We reuse old glass jars to keep rice and sugar in the kitchen.","hint":"What do you do when you wash an old bottle and use it again?","ipa":"/ˌriːˈjuːz/","meaning":"tái sử dụng","type":"verb","unit":"U2","word":"reuse"},{"definition":"Small pieces of rubbish that people leave on the ground in public places.","example":"There was a lot of litter in the park after the music festival.","hint":"What do you call the empty bottles and paper that people drop on the street?","ipa":"/ˈlɪtə(r)/","meaning":"rác (vứt bừa bãi)","type":"noun","unit":"U2","word":"litter"},{"definition":"Things that people throw away because they do not want them any more.","example":"Please put the rubbish in the green bin before you go to school.","hint":"What do you call the old food and broken things you throw away at home?","ipa":"/ˈrʌbɪʃ/","meaning":"rác","type":"noun","unit":"U2","word":"rubbish"},{"definition":"Not harmful to the environment.","example":"My family uses eco-friendly bags when we go shopping.","hint":"What word describes a bag that does not harm nature?","ipa":"/ˈiːkəʊ ˈfrendli/","meaning":"thân thiện với môi trường","type":"adjective","unit":"U2","word":"eco-friendly"},{"definition":"A raised area where people perform music, plays, or dances.","example":"The school band played their first song on the big stage.","hint":"Where do singers and dancers stand when they perform for a crowd?","ipa":"/steɪdʒ/","meaning":"sân khấu","type":"noun","unit":"U3","word":"stage"},{"definition":"An event where people perform to show what they can do well.","example":"My cousin won first prize at the school talent show with her beautiful song.","hint":"What event lets students sing, dance, and play music to show what they can do?","ipa":"/ˈtælənt ʃəʊ/","meaning":"cuộc thi tài năng","type":"noun","unit":"U3","word":"talent show"},{"definition":"Traditional music from a country or a region, often passed down by families.","example":"My grandmother loves folk music and often sings old songs from her village.","hint":"What kind of traditional songs do grandparents sing at village festivals?","ipa":"/fəʊk ˈmjuːzɪk/","meaning":"nhạc dân gian","type":"noun","unit":"U3","word":"folk music"},{"definition":"Serious music written hundreds of years ago, often played by an orchestra.","example":"Listening to classical music helps me relax after a long day.","hint":"What kind of old, serious music is played by an orchestra with violins and pianos?","ipa":"/ˈklæsɪkl ˈmjuːzɪk/","meaning":"nhạc cổ điển","type":"noun","unit":"U3","word":"classical music"},{"definition":"To teach one person or a small group, usually after school.","example":"My older sister tutors young children in English every Saturday.","hint":"What verb means to teach one student at a time, often after school?","ipa":"/ˈtjuːtə(r)/","meaning":"dạy kèm, gia sư","type":"verb","unit":"U4","word":"tutor"},{"definition":"Happy to give time, money, or help to other people.","example":"Our generous neighbours gave food to the poor families in our village.","hint":"What word describes a person who loves to give money or help to others?","ipa":"/ˈdʒenərəs/","meaning":"hào phóng, rộng lượng","type":"adjective","unit":"U4","word":"generous"},{"definition":"Kind and caring about other people.","example":"The kind-hearted teacher always helps students who have problems.","hint":"What word describes someone with a warm, caring heart?","ipa":"/ˌkaɪnd ˈhɑːtɪd/","meaning":"tốt bụng, nhân hậu","type":"adjective","unit":"U4","word":"kind-hearted"},{"definition":"Important and useful, making you feel happy about what you did.","example":"Planting trees with my friends was a meaningful way to spend the weekend.","hint":"What word describes an activity that feels important and truly worth doing?","ipa":"/ˈmiːnɪŋfl/","meaning":"ý nghĩa, có ý nghĩa","type":"adjective","unit":"U4","word":"meaningful"},{"definition":"The tools and machines you need to do a job or an activity.","example":"The school bought new sports equipment for the gym last year.","hint":"What do you call all the tools and machines you need for a job?","ipa":"/ɪˈkwɪpmənt/","meaning":"thiết bị, dụng cụ","type":"noun","unit":"U5","word":"equipment"},{"definition":"Finding something new that nobody knew about before.","example":"The discovery of a new kind of fish surprised scientists around the world.","hint":"What do you call it when scientists find something new for the first time?","ipa":"/dɪˈskʌvəri/","meaning":"sự phát hiện, khám phá","type":"noun","unit":"U5","word":"discovery"},{"definition":"To grow, change, or make something better over time.","example":"Scientists are working to develop a robot that can help old people at home.","hint":"What verb means to make something grow or become better over time?","ipa":"/dɪˈveləp/","meaning":"phát triển","type":"verb","unit":"U5","word":"develop"},{"definition":"To plan and draw something before you make it.","example":"My brother wants to design a small house with a garden on the roof.","hint":"What verb means to draw a plan for a new house or machine before you build it?","ipa":"/dɪˈzaɪn/","meaning":"thiết kế","type":"verb","unit":"U5","word":"design"}],"theory":[{"title":"Unit 1 · Present simple vs Present continuous","rows":[["Point","Present simple","Present continuous"],["Form","V / Vs, es (he, she, it)","am / is / are + V-ing"],["Use","routines, facts, habits (thói quen, sự thật)","actions happening now / around now (đang diễn ra)"],["Signal words","always, usually, often, every day","now, at the moment, Look!, Listen!"],["Example","She cooks dinner every day.","She is cooking dinner now."]],"note":"Be careful: some verbs (like, love, know, want, need) are not used in the continuous form."},{"title":"Unit 2 · will vs be going to","rows":[["Point","will","be going to"],["Form","will + V","am / is / are + going to + V"],["Use","a decision at the moment of speaking; a promise (quyết định tức thì; lời hứa)","a plan already made; a prediction from present evidence (kế hoạch có sẵn; dự đoán có căn cứ)"],["Example","I will help you carry the bags.","We are going to plant trees on Saturday."]],"note":""},{"title":"Unit 2 · Compound sentences (and / but / or / so)","rows":[["Conjunction","Meaning (nghĩa)","Example"],["and","addition (thêm vào)","I like music, and my sister likes art."],["but","contrast (tương phản)","It was raining, but we went out."],["or","choice (lựa chọn)","Do you want tea or coffee?"],["so","result (kết quả)","It was late, so we went home."]],"note":"Put a comma before and / but / or / so when they join two full sentences."},{"title":"Unit 3 · To-infinitives and bare infinitives","rows":[["Pattern","Verbs","Example"],["verb + to-V","want, hope, decide, plan, learn, agree","I want to learn the piano."],["verb + object + to-V","ask, tell, want, invite, allow","She asked me to sing a song."],["modal + bare V","can, could, will, should, must","You should practise every day."],["make / let + bare V","make, let","The song made us smile."]],"note":"After It is + adjective, use to-V: It is fun to sing. / It is hard to play the violin."},{"title":"Unit 4 · Past simple vs Past continuous (when / while)","rows":[["Point","Past simple","Past continuous"],["Form","V2 / V-ed","was / were + V-ing"],["Use","a finished action (hành động đã xong)","an action in progress at a past time (đang diễn ra)"],["with when / while","when + past simple (short action)","while + past continuous (long action)"],["Example","When she arrived, we were cooking.","While we were cooking, she arrived."]],"note":"when + short action; while + long action. Example: I was walking home when I saw an old friend."},{"title":"Unit 5 · Present perfect","rows":[["Point","Present perfect"],["Form","have / has + V3 (past participle)"],["Use","an action in the past with a result now; experience up to now (đã làm, có kết quả ở hiện tại; kinh nghiệm)"],["Signal words","already, just, yet, ever, never, since, for"],["Example","I have just finished my homework. / She has lived here since 2020."]],"note":"since + a point in time (since 2020); for + a period of time (for three years)."},{"title":"Unit 5 · Gerunds (V-ing as a noun)","rows":[["Pattern","Example"],["verb + V-ing (enjoy, like, love, hate, practise, avoid)","I enjoy listening to music."],["after a preposition (in, at, of, after, before)","She is good at playing the piano."],["as the subject of a sentence","Reading books is fun."]],"note":"Gerund = V-ing used as a noun (danh động từ). Example: Swimming is good for your health."}],"listening":{"dialogue":{"lines":[{"speaker":"Linh","text":"Mum says we have to divide the chores fairly this week, so let us make a list together.","voice":"F"},{"speaker":"Nam","text":"Good idea. I will wash the dishes after dinner if you clean the living room.","voice":"M"},{"speaker":"Linh","text":"That sounds fair, but who is going to take out the rubbish and feed the dog?","voice":"F"},{"speaker":"Nam","text":"I can take out the rubbish, and you can feed the dog. You always remember to do it on time.","voice":"M"},{"speaker":"Linh","text":"All right. What about the laundry? There is a big basket of dirty clothes in the bathroom.","voice":"F"},{"speaker":"Nam","text":"I was doing the laundry when the washing machine stopped yesterday, so I know how to do it now.","voice":"M"},{"speaker":"Linh","text":"Great! Then I will cook lunch tomorrow while you do the laundry.","voice":"F"},{"speaker":"Nam","text":"Wait, cooking takes a long time. Can we cook together and share the work?","voice":"M"},{"speaker":"Linh","text":"Yes, we can. I have just learned a new soup recipe, and it is easy to make.","voice":"F"},{"speaker":"Nam","text":"Perfect. We also need to water the plants and tidy the bookshelf before Mum comes home.","voice":"M"},{"speaker":"Linh","text":"Do not worry. I have already watered the plants this morning, and they look fresh now.","voice":"F"},{"speaker":"Nam","text":"That is good news. Shall we write the list and put it on the fridge door?","voice":"M"},{"speaker":"Linh","text":"Yes, let us do that. When everyone helps, the house stays clean and we have more free time.","voice":"F"},{"speaker":"Nam","text":"I agree. Helping at home is hard work, but it makes our family happier.","voice":"M"}],"questions":[{"answer":0,"explain":"The sister says Mum wants them to divide the chores fairly this week.","options":["Because their mum wants them to share the chores fairly","Because they want to buy a new washing machine","Because their mum is going on holiday","Because the dog needs a new basket"],"q":"Why do the brother and sister make a list of chores?"},{"answer":1,"explain":"He says he will wash the dishes after dinner if his sister cleans the living room.","options":["Clean the living room","Wash the dishes","Cook lunch","Water the plants"],"q":"What does the brother offer to do after dinner?"},{"answer":2,"explain":"The brother says his sister can feed the dog because she always remembers to do it on time.","options":["The brother","Their mum","The sister","Nobody"],"q":"Who is going to feed the dog?"},{"answer":3,"explain":"He says he was doing the laundry when the washing machine stopped yesterday.","options":["It was very dirty","It broke the laundry basket","It made a loud noise","It stopped while the brother was doing the laundry"],"q":"What happened to the washing machine yesterday?"},{"answer":1,"explain":"She says she will cook lunch tomorrow while her brother does the laundry.","options":["Do the laundry alone","Cook lunch while her brother does the laundry","Water the plants again","Clean the bookshelf"],"q":"What will the sister do tomorrow?"},{"answer":2,"explain":"She says she has just learned a new soup recipe, and it is easy to make.","options":["A new way to clean the house","A new song for the talent show","A new soup recipe","A new game to play with her brother"],"q":"What has the sister just learned?"},{"answer":0,"explain":"She says she has already watered the plants this morning.","options":["She has already watered the plants","She has already done the laundry","She has already cooked lunch","She has already cleaned the bookshelf"],"q":"What has the sister already done this morning?"},{"answer":3,"explain":"They decide to write the list and put it on the fridge door.","options":["On the bedroom door","In the laundry basket","On the kitchen table","On the fridge door"],"q":"Where are they going to put the list of chores?"},{"answer":2,"explain":"He says cooking takes a long time, so he suggests cooking together.","options":["Because he does not like soup","Because cooking alone is boring for him","Because cooking takes a long time","Because his sister cooks badly"],"q":"Why does the brother think cooking together is a good idea?"},{"answer":1,"explain":"They plan the chores together and agree that helping at home makes their family happier.","options":["They never help at home","They are learning to share the housework fairly","They do not like their mum","They want to move to a new house"],"q":"What can we infer about the brother and sister?"}],"title":"A brother and sister divide the chores"},"gapfill":{"answers":["routine","cook","bathroom","rubbish","dog","water","responsible","team","tired","evenings"],"fullText":"In many families, parents and children share the housework. In my family, we have a routine that helps everyone know their jobs. My father usually does the cooking because he is a great cook. My mother washes the clothes and cleans the bathroom every day. My brother and I take turns washing the dishes and taking out the rubbish. We also have a small dog at home, so we feed it and clean its basket together. At the weekend, we clean the whole house and water the plants on the balcony. Sharing the chores makes our home clean and teaches us to be responsible. It also helps us learn to work as a team. Sometimes we feel tired, but our parents always say that hard work makes us stronger. When everyone helps, we finish quickly and have more time to relax and enjoy our evenings together.","script":"In many families, parents and children share the housework. In my family, we have a ___1___ that helps everyone know their jobs. My father usually does the cooking because he is a great ___2___. My mother washes the clothes and cleans the ___3___ every day. My brother and I take turns washing the dishes and taking out the ___4___. We also have a small ___5___ at home, so we feed it and clean its basket together. At the weekend, we clean the whole house and ___6___ the plants on the balcony. Sharing the chores makes our home clean and teaches us to be ___7___. It also helps us learn to work as a ___8___. Sometimes we feel ___9___, but our parents always say that hard work makes us stronger. When everyone helps, we finish quickly and have more time to relax and enjoy our ___10___ together.","title":"A talk about household chores"}},"vocabGrammar":[{"answer":1,"explain":"Look and now show an action happening now, so use the present continuous.","options":["cleans","is cleaning","clean","are cleaning"],"q":"Look! Dad ___ the floor in the living room now.","unit":"U1"},{"answer":0,"explain":"Usually shows a routine, so use the present simple.","options":["makes","is making","make","making"],"q":"My sister usually ___ her bed before breakfast.","unit":"U1"},{"answer":2,"explain":"Use is + V-ing for an action happening at the moment.","options":["does / do","is / do","is / doing","does / doing"],"q":"What ___ your brother ___ at the moment?","unit":"U1"},{"answer":3,"explain":"Split the chores means to divide the housework fairly between family members.","options":["do the laundry","water the plants","make the bed","split the chores"],"q":"In our family, we ___ so that everyone does a fair share of the housework.","unit":"U1"},{"answer":0,"explain":"After one we need the singular noun benefit.","options":["benefit","benefits","beneficial","benefiting"],"q":"One ___ of a morning routine is that you never forget your homework.","unit":"U1"},{"answer":2,"explain":"Now shows an action happening at the moment, so use am listening.","options":["listen","am listen","am listening","listens"],"q":"I ___ to music now, so please do not talk to me.","unit":"U1"},{"answer":3,"explain":"They have already bought the paint, so this is a plan: use be going to.","options":["will to","will","are will","are going to"],"q":"We have bought paint and brushes. We ___ paint the living room on Saturday.","unit":"U2"},{"answer":1,"explain":"This is a decision made at the moment of speaking, so use will.","options":["am going to","will","am will","going to"],"q":"A: I cannot carry these heavy bags. B: Do not worry, I ___ help you.","unit":"U2"},{"answer":0,"explain":"The rain caused them to stay at home, so use so for a result.","options":["so","but","or","and"],"q":"It was raining heavily, ___ we stayed at home and cleaned the house.","unit":"U2"},{"answer":2,"explain":"Reuse means to use something again instead of throwing it away.","options":["litter","rubbish","reuse","waste"],"q":"We should ___ old bottles instead of throwing them away.","unit":"U2"},{"answer":3,"explain":"Or shows a choice between two activities.","options":["so","but","and","or"],"q":"Do you want to plant trees ___ clean the park this weekend?","unit":"U2"},{"answer":1,"explain":"Litter means small pieces of rubbish left on the ground in public places.","options":["equipment","litter","music","homework"],"q":"Please do not drop ___ on the school yard. Put it in the bin.","unit":"U2"},{"answer":2,"explain":"After want, use a to-infinitive: want to learn.","options":["learn","learning","to learn","learns"],"q":"My little sister wants ___ the piano, but she is too young now.","unit":"U3"},{"answer":0,"explain":"After let, use a bare infinitive: let us choose.","options":["choose","to choose","choosing","chooses"],"q":"The teacher let us ___ a song for the school talent show.","unit":"U3"},{"answer":3,"explain":"After It is + adjective, use a to-infinitive: It is fun to sing.","options":["sing","sang","singing","to sing"],"q":"It is fun ___ folk music with my grandmother on Sundays.","unit":"U3"},{"answer":1,"explain":"Singers perform on a stage in front of a crowd.","options":["kitchen","stage","library","garden"],"q":"The singer walked onto the ___ and the crowd cheered loudly.","unit":"U3"},{"answer":2,"explain":"After ask + object, use a to-infinitive: asked me to sing.","options":["sing","sang","to sing","singing"],"q":"My teacher asked me ___ at the school concert next Friday.","unit":"U3"},{"answer":0,"explain":"Beethoven is famous for classical music.","options":["classical music","folk songs","pop songs","rock songs"],"q":"Beethoven wrote beautiful ___ that people still play today.","unit":"U3"},{"answer":3,"explain":"While + past continuous shows a long action in progress when another action happened.","options":["walk","walked","am walking","was walking"],"q":"While I ___ home from school yesterday, I met my old tutor.","unit":"U4"},{"answer":2,"explain":"The audience was already sitting when the concert started, so use the past continuous.","options":["sit","are sitting","were sitting","sits"],"q":"When the concert started, the audience ___ quietly in their seats.","unit":"U4"},{"answer":0,"explain":"A long action in progress (was doing) was interrupted by a short action (called).","options":["was doing","did","is doing","does"],"q":"She ___ her homework when her friend called her last night.","unit":"U4"},{"answer":3,"explain":"Generous describes a person who is happy to give money or help to others.","options":["lazy","angry","careless","generous"],"q":"Mr Brown is a ___ man. He often gives money to poor children.","unit":"U4"},{"answer":1,"explain":"The job helps children, so it is meaningful, not boring or useless.","options":["boring","meaningful","useless","tiring"],"q":"Teaching poor children at the weekend is a ___ job. It really helps them.","unit":"U4"},{"answer":2,"explain":"While + past continuous shows the long background action.","options":["clean","cleaned","were cleaning","are cleaning"],"q":"While we ___ the classroom, the teacher prepared the music for the show.","unit":"U4"},{"answer":3,"explain":"Just means the action finished a very short time ago, with the present perfect.","options":["ever","never","yet","just"],"q":"I have ___ finished my homework, so I can help you cook dinner.","unit":"U5"},{"answer":0,"explain":"Since comes before a point in time, such as the year 2018.","options":["since","for","from","in"],"q":"She has lived in this town ___ 2018.","unit":"U5"},{"answer":2,"explain":"After enjoy, use a gerund: enjoy listening.","options":["listen","listens","listening","to listen"],"q":"My brother enjoys ___ to classical music while he studies.","unit":"U5"},{"answer":3,"explain":"After have, use the past participle: have joined.","options":["join","joins","joining","joined"],"q":"Have you ever ___ a talent show at school?","unit":"U5"},{"answer":1,"explain":"Equipment means the tools and machines you need for an activity.","options":["music","equipment","homework","rubbish"],"q":"The school bought new sports ___ for the gym, including balls and nets.","unit":"U5"},{"answer":3,"explain":"A gerund (V-ing) can be the subject of a sentence: Recycling is a good way.","options":["Recycle","Recycles","Recycled","Recycling"],"q":"___ is a good way to protect the environment.","unit":"U5"}],"reading":[{"questions":[{"answer":0,"explain":"The passage describes how families in Sweden, Japan and Viet Nam share chores.","options":["Families in different countries share housework in different ways","Swedish children never help at home","Japanese schools have no cleaners","Vietnamese families never change"],"q":"What is the writer's main point about housework around the world?","type":"mcq"},{"answer":1,"explain":"Swedish parents believe children who help at home learn to be responsible.","options":["They will become famous","They learn to be responsible and to care for others","They will not have time to study","They should only feed the pets"],"q":"What do Swedish parents believe about children who help at home?","type":"mcq"},{"answer":2,"explain":"Japanese students sweep the floor, wipe the desks, and take out the rubbish.","options":["They play sports in the classroom","They cook lunch for their teachers","They clean their own classrooms","They repair the desks and chairs"],"q":"What do Japanese students do after lessons every day?","type":"mcq"},{"answer":3,"explain":"Teachers say the habit helps students respect their school.","options":["Because the school has no money","Because students like sweeping the floor","Because cleaning is good exercise","Because it helps students respect their school"],"q":"Why do Japanese teachers ask students to clean their classrooms?","type":"mcq"},{"answer":1,"explain":"In modern families, fathers cook dinner and children share the washing-up and cleaning.","options":["Children no longer help at home","Fathers cook dinner and children share more chores","Mothers stop cooking completely","Families hire cleaners for every job"],"q":"In Viet Nam, what is changing in many modern families?","type":"mcq"},{"answer":2,"explain":"Responsible means you can be trusted to do your duties well.","options":["lazy and careless","rich and famous","careful and able to be trusted","angry and impatient"],"q":"The word 'responsible' in paragraph 1 is closest in meaning to ___.","type":"mcq"},{"answer":0,"explain":"The passage says many Swedish families write a weekly plan for chores.","options":["True","False"],"q":"Swedish families often write a weekly plan for chores.","type":"tf"},{"answer":1,"explain":"Japanese students clean their own classrooms; cleaning is not only the job of cleaners.","options":["True","False"],"q":"In Japan, only cleaners clean the classrooms.","type":"tf"},{"answer":"rubbish","answers":["rubbish","the rubbish"],"explain":"The passage says students take out the rubbish after lessons.","q":"In Japan, students sweep the floor, wipe the desks, and take out the ___. What is the missing word?","type":"gap"},{"answer":"traditional","answers":["traditional"],"explain":"The passage says many Vietnamese families still divide chores in a traditional way.","q":"In Viet Nam, many families still divide chores in a ___ way. What is the missing word?","type":"gap"}],"text":"Families around the world share housework in different ways, but the goal is always the same: a clean home and a happy family. In Sweden, many families write a weekly plan for chores, and even young children help with simple jobs such as setting the table or feeding the pets. Parents believe that children who help at home learn to be responsible and to care for others.\n\nIn Japan, students clean their own classrooms every day after lessons. They sweep the floor, wipe the desks, and take out the rubbish. Teachers say this habit helps students respect their school and understand that cleaning is everyone's job, not only the job of cleaners.\n\nIn Viet Nam, many families still divide chores in a traditional way. Mothers often cook and do the laundry, while fathers repair things around the house. However, this is changing fast. In many modern families, fathers cook dinner, mothers fix simple things, and children share the washing-up and the cleaning. Experts say that when everyone helps, families spend less time on chores and more time together. Sharing housework is not only about a clean house; it is also about learning to live and work together.","title":"Chores Around the World"},{"questions":[{"answer":3,"explain":"The passage explains why forests are important and what people do to save them.","options":["How to cut down trees faster","Why wild animals leave the forest","How to build new towns near forests","Why forests matter and how people can save them"],"q":"What is the writer's main point about forests?","type":"mcq"},{"answer":0,"explain":"Fewer trees mean less clean air, because trees clean the air.","options":["Because there are fewer trees to clean the air","Because animals leave the forest","Because people plant more trees","Because rivers become cleaner"],"q":"Why does the air become dirtier when forests disappear?","type":"mcq"},{"answer":1,"explain":"They plant young trees and pick up litter in forest parks.","options":["They build new towns in the forest","They plant young trees and pick up litter","They cut down old trees for wood","They move wild animals to zoos"],"q":"What do students and volunteers do to save forests?","type":"mcq"},{"answer":2,"explain":"On Green Day, students plant trees and promise to look after them.","options":["Students stay at home and rest","Students visit a forest far away","Students plant trees and promise to look after them","Students learn to cut down trees safely"],"q":"What happens on 'Green Day' in some Vietnamese schools?","type":"mcq"},{"answer":0,"explain":"Turning off lights when we leave a room saves energy.","options":["Turning off lights when leaving a room","Throwing rubbish into rivers","Using more paper bags","Leaving the water running"],"q":"Which small action at home helps to save energy?","type":"mcq"},{"answer":3,"explain":"The forest gives us clean air and water, so saving it means saving our future.","options":["Only scientists can save the forest","Young people do not care about nature","Forests are not important for our future","Protecting forests also protects our own future"],"q":"What does the writer suggest in the last paragraph about saving forests?","type":"mcq"},{"answer":1,"explain":"Trees are lost because people cut down forests for wood, farms, and new towns.","options":["True","False"],"q":"The world loses millions of trees every year because people plant too many farms.","type":"tf"},{"answer":0,"explain":"The passage says small actions at home, like reusing paper bags, can help protect nature.","options":["True","False"],"q":"Small actions at home, such as reusing paper bags, can help protect nature.","type":"tf"},{"answer":"neighbourhood","answers":["neighbourhood","neighborhood"],"explain":"Students plant trees around their school and in their neighbourhood.","q":"On Green Day, students plant trees around their school and in their ___. What is the missing word?","type":"gap"},{"answer":"animals","answers":["animals"],"explain":"The passage says the forest gives animals a home.","q":"The forest gives us clean air, fresh water, and a home for ___. What is the missing word?","type":"gap"}],"text":"Every year, the world loses millions of trees because people cut down forests for wood, farms, and new towns. When forests disappear, wild animals lose their homes, and the air becomes dirtier because there are fewer trees to clean it. Many scientists say that saving forests is one of the best ways to protect our planet.\n\nIn many countries, students and volunteers are working hard to save forests. They plant young trees, pick up litter in forest parks, and teach people not to throw rubbish into rivers. In Viet Nam, some school clubs organise a 'Green Day' every year. On that day, students plant trees around their school and in their neighbourhood, and they promise to look after the trees until they grow big.\n\nSmall actions at home can help, too. If we reuse paper bags, use less water, and turn off lights when we leave a room, we can save energy and protect nature. Experts believe that when young people understand the forest, they will protect it for their whole lives. The forest gives us clean air, fresh water, and a home for animals, so saving it means saving our own future.","title":"Save the Forest"}],"writing":[{"answer":"My neighbour is a very generous man. He often gives food to poor families.","answers":["My neighbour is a very generous man. He often gives food to poor families.","My neighbor is a very generous man. He often gives food to poor families."],"explain":"Use the adjective generous before the noun man.","kind":"wordform","prompt":"My neighbour is a very (GENEROSITY) ___ man. He often gives food to poor families."},{"answer":"Planting trees is a very meaningful activity for our school club.","answers":["Planting trees is a very meaningful activity for our school club."],"explain":"Use the adjective meaningful to describe the activity.","kind":"wordform","prompt":"Planting trees is a very (MEAN) ___ activity for our school club."},{"answer":"My sister follows a busy daily routine.","answers":["My sister follows a busy daily routine."],"explain":"Use the noun routine after the adjective daily.","kind":"wordform","prompt":"My sister follows a busy daily (ROUTINELY) ___."},{"answer":"Scientists have made an important discovery about a new kind of fish.","answers":["Scientists have made an important discovery about a new kind of fish."],"explain":"Use the noun discovery after the adjective important.","kind":"wordform","prompt":"Scientists have made an important (DISCOVER) ___ about a new kind of fish."},{"answer":"The design of our new school garden is beautiful.","answers":["The design of our new school garden is beautiful."],"explain":"Use the noun design as the subject of the sentence.","kind":"wordform","prompt":"The (DESIGN) ___ of our new school garden is beautiful."},{"answer":"This is the first time I have cooked dinner for my family.","answers":["This is the first time I have cooked dinner for my family."],"explain":"Have never done can be rewritten with This is the first time + have + past participle.","kind":"transform","prompt":"I have never cooked dinner for my family. (Rewrite the sentence with 'This is the first time')"},{"answer":"She moved to this village in 2015.","answers":["She moved to this village in 2015."],"explain":"Change the present perfect with since into the past simple with a past time.","kind":"transform","prompt":"She has lived in this village since 2015. (Rewrite the sentence in the past simple with 'moved')"},{"answer":"The new road is not as important as the forest.","answers":["The new road is not as important as the forest."],"explain":"Use not as + adjective + as to compare two things in the opposite way.","kind":"transform","prompt":"The forest is more important than the new road. (Rewrite the sentence with 'not as ... as', starting with 'The new road')"},{"answer":"I would like to learn folk music.","answers":["I would like to learn folk music."],"explain":"Would like to has the same meaning as want to.","kind":"transform","prompt":"I want to learn folk music. (Rewrite the sentence with 'would like')"},{"answer":"The weather will be sunny tomorrow, so we will plant trees.","answers":["The weather will be sunny tomorrow, so we will plant trees."],"explain":"Use so to join a reason and a result in one sentence.","kind":"transform","prompt":"We will plant trees tomorrow because the weather will be sunny. (Rewrite the sentence with 'so')"}],"speaking":{"answers":[{"model":"There are four people in my family: my parents, my younger brother, and me. My father is a teacher, and my mother works in a hospital. My brother is a student in Grade 6, and he loves playing football. We live together in a small house near the river, and we are very close.","q":"Who is in your family, and what do they do?","useful":["There are ... people in my family.","My father works as ...","My mother is ...","My younger brother/sister ..."]},{"model":"I usually wash the dishes after dinner and tidy my bedroom every morning. At the weekend, I help my mum do the laundry and water the plants on the balcony. In our family, we split the chores so everyone does a fair share. I think doing chores helps me become more responsible.","q":"What chores do you do at home?","useful":["I usually ...","I help my mum with ...","We split the chores ...","I have to ... every day"]},{"model":"In our free time, we often cook dinner together and watch a film in the evening. On Sundays, we sometimes ride our bicycles to my grandmother's village and have lunch with her. My favourite family activity is singing folk songs together after dinner. These moments make me feel happy and relaxed.","q":"What do you like doing with your family in your free time?","useful":["In our free time, we ...","We enjoy ... together","My favourite family activity is ...","It is fun to ..."]},{"model":"I will never forget last summer, when my family planted a small garden behind our house. We worked together all morning, and my father taught me how to water the young plants. In the evening, we cooked a big dinner and ate it in the garden. It was a wonderful day because everyone was happy and we did something meaningful together.","q":"What is a happy memory with your family?","useful":["I will never forget ...","Last summer, we ...","It was a wonderful day because ...","I have always wanted to ... again"]},{"model":"My family is important to me because they always support me when I have problems. When I feel sad or tired, my mum listens to me and my dad gives me good advice. I have learned to be kind and generous from my parents. I hope I can make them proud by studying hard and helping at home.","q":"Why is family important to you?","useful":["My family is important because ...","They always ...","When I have a problem, ...","I have learned ... from my family"]}],"shadow":["My mum is cooking dinner now while my dad is cleaning the living room.","We are going to plant trees in our village this weekend.","I have just finished my homework, so I can help my family tonight.","While we were watching the talent show, the lights went out for a minute.","My little brother enjoys listening to folk music with our grandmother."],"shadowWords":[{"ipa":"/ˈkʊkə(r)/","word":"cooker"},{"ipa":"/reɪn/","word":"rain"},{"ipa":"/wɪnd/","word":"wind"},{"ipa":"/ˈdrʌmə(r)/","word":"drummer"},{"ipa":"/ˈvɪlɪdʒ/","word":"village"},{"ipa":"/ˈfəʊtəʊ ˈælbəm/","word":"photo album"},{"ipa":"/ˈbaɪsɪkl/","word":"bicycle"},{"ipa":"/frend/","word":"friend"},{"ipa":"/ˈmjuːzɪk fæn/","word":"music fan"},{"ipa":"/laɪt/","word":"light"}]}};
+const $ = s => document.querySelector(s);
+const main = $('#mainArea');
+const MAX = {l1:10, l2:10, vg:30, rd:20, wr:10, sp:20};
+let S = freshState();
+function freshState(){ return {name:'', step:0, fcDone:false, sc:{l1:0,l2:0,vg:0,rd:0,wr:0,sp:0}, done:{l1:false,l2:false,vg:false,rd:false,wr:false,sp:false}}; }
+function total(){ return S.sc.l1+S.sc.l2+S.sc.vg+S.sc.rd+S.sc.wr+S.sc.sp; }
+function norm(t){ return (t||'').toLowerCase().replace(/[.,!?;:'"’]/g,'').replace(/\s+/g,' ').trim(); }
+function hud(){ $('#hudName').textContent = S.name||'—'; $('#hudScore').textContent = total(); $('#barIn').style.width = Math.round(S.step/9*100)+'%';
+  $('#hudStep').textContent = ['Start','Flashcards','Grammar Review','Listening 1','Listening 2','Vocab & Grammar','Reading','Writing','Speaking','Report'][S.step]||''; }
+function speak(text){ try{ const u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=.92; const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('en-GB')); if(vs.length)u.voice=vs[0]; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function esc(t){ return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function go(step){ S.step=step; hud(); window.scrollTo({top:0,behavior:'smooth'});
+  [renderStart,renderFC,renderGR,renderL1,renderL2,renderVG,renderRD,renderWR,renderSP,renderReport][step](); }
+
+function navBtns(back,next,label){ return `<div class="nav">${back?`<button class="btn alt" onclick="go(${S.step-1})">⬅ Back</button>`:''}<button class="btn" onclick="go(${S.step+1})">${label||'Next ➡'}</button></div>`; }
+
+/* ---------- START ---------- */
+function renderStart(){ main.innerHTML = `<div class="card" style="text-align:center">
+  <div style="font-size:3.2rem">🎈</div>
+  <h2 class="sec">Game ${DATA.meta.n}: ${esc(DATA.meta.title)}</h2>
+  <p class="inst">${esc(DATA.meta.theme)} — your End-of-Semester-1 review: Global Success 10, Units 1–5.<br>
+  🃏 20 flashcards · 📚 Grammar Review · 🎧 Listening 20 · 📚 Vocabulary &amp; Grammar 30 · 📖 Reading 20 · ✍️ Writing 10 · 🎤 Speaking 20 = <b>100 points</b></p>
+  <div style="max-width:420px;margin:0 auto 12px"><input type="text" id="inName" placeholder="Type your name here…" value="${esc(S.name)}"></div>
+  <button class="btn" onclick="startGame()">▶ Start the adventure</button>
+  <hr style="margin:22px 0;border:none;border-top:2px dashed #e2e8f0">
+  <p class="inst">Have a recovery code from last time? Paste it here:</p>
+  <div style="max-width:520px;margin:0 auto 10px"><input type="text" id="inCode" placeholder="e.g. ${DATA.meta.prefix}-XXXX…"></div>
+  <button class="btn alt" onclick="restore()">↩ Restore my progress</button>
+  <p class="verdict" id="startMsg"></p></div>`; }
+function startGame(){ const n=$('#inName').value.trim(); if(!n){ $('#startMsg').textContent='Please type your name first!'; $('#startMsg').className='verdict no'; return; } S.name=n; hud(); go(1); }
+function makeCode(){ const raw=JSON.stringify({n:S.name,fc:S.fcDone?1:0,sc:S.sc,d:S.done}); return DATA.meta.prefix+'-'+btoa(unescape(encodeURIComponent(raw))).replace(/=+$/,''); }
+function restore(){ const v=$('#inCode').value.trim(); const m=$('#startMsg');
+  try{ if(!v.startsWith(DATA.meta.prefix+'-')) throw 0; const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(DATA.meta.prefix.length+1)))));
+    S.name=o.n||''; S.fcDone=!!o.fc; S.sc=Object.assign(S.sc,o.sc||{}); S.done=Object.assign(S.done,o.d||{});
+    m.textContent='✅ Progress restored! Press Start to continue.'; m.className='verdict ok'; hud();
+  }catch(e){ m.textContent='❌ That code does not work for this game. Check and try again.'; m.className='verdict no'; } }
+
+/* ---------- FLASHCARDS (deck) ---------- */
+let fcIdx=0; const fcSeen=new Set();
+function renderFC(){ fcIdx=0; fcSeen.clear();
+  main.innerHTML=`<div class="card"><h2 class="sec">🃏 Part 1 · Flashcards — Guess the word!</h2>
+  <p class="inst">Look at the picture and read the clue. Say the word aloud, then tap the card to check. Flip all 20 cards to unlock the next part. (<span id="fcCount">0</span>/20 flipped)</p>
+  <div class="fcdeck"><div class="fc-card" id="fcCard" onclick="flipDeck()"><div class="fc-in" id="fcIn"></div></div>
+  <div class="fcnav"><button class="btn alt" onclick="fcMove(-1)">⬅ Previous</button><button class="btn alt" onclick="flipDeck()">🔄 Flip</button><button class="btn alt" onclick="fcMove(1)">Next ➡</button></div>
+  <p class="inst" id="fcProg"></p>
+  <div class="nav"><button class="btn" id="fcNext" disabled onclick="go(2)">Next: Grammar Review 📚</button></div></div>`;
+  drawDeck(); }
+function drawDeck(){ const f=DATA.flashcards[fcIdx];
+  $('#fcIn').innerHTML=`<div class="fc-f"><img src="img/fc${String(fcIdx+1).padStart(2,'0')}.jpg" alt=""><div class="fc-hint">💡 ${esc(f.hint)}</div><div class="tap">TAP TO FLIP 👆</div></div>
+  <div class="fc-b"><div class="w">${esc(f.word)} <button class="spk" onclick="event.stopPropagation();speak('${esc(f.word)}')">🔊</button></div>
+   <div class="ipa">${esc(f.ipa)}</div> <span class="type">${esc(f.type)}</span><br><span class="vn">${esc(f.meaning)}</span>
+   <p>${esc(f.definition)}</p><p class="ex">“${esc(f.example)}” <button class="spk" onclick="event.stopPropagation();speak(\`${f.example.replace(/`/g,'')}\`)">🔊</button></p></div>`;
+  $('#fcCard').classList.remove('flip');
+  $('#fcProg').textContent='Card '+(fcIdx+1)+' of 20 · '+(f.unit||'');
+  $('#fcCount').textContent=fcSeen.size; }
+function flipDeck(){ const el=$('#fcCard'); el.classList.toggle('flip'); if(el.classList.contains('flip')){ fcSeen.add(fcIdx); $('#fcCount').textContent=fcSeen.size; if(fcSeen.size>=20){ S.fcDone=true; $('#fcNext').disabled=false; } } hud(); }
+function fcMove(d){ fcIdx=(fcIdx+d+DATA.flashcards.length)%DATA.flashcards.length; drawDeck(); }
+
+/* ---------- GRAMMAR REVIEW ---------- */
+function renderGR(){ main.innerHTML=`<div class="card"><h2 class="sec">📚 Part 2 · Grammar Review — Units 1–5</h2>
+  <p class="inst">Read the tables before you start the test parts. You can come back here any time.</p>
+  ${DATA.theory.map(t=>`<h3 style="margin:16px 0 8px">${esc(t.title)}</h3><table class="rep">${t.rows.map((r,i)=>`<tr>${r.map(c=> i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>${t.note?`<p style="font-weight:600;line-height:1.6">${esc(t.note)}</p>`:''}`).join('')}
+  ${navBtns(true,true,'Next: Listening 1 ➡')}</div>`; }
+
+/* ---------- MCQ helper ---------- */
+function mcqHTML(q,sec,idx){ return `<div class="q" id="q-${sec}-${idx}"><div class="qq">${idx+1}. ${q.q}</div>
+  <div class="opts">${q.options.map((o,j)=>`<button class="opt" onclick="selOpt('${sec}',${idx},${j})" id="o-${sec}-${idx}-${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div>
+  <div style="margin-top:10px"><button class="btn small" id="ck-${sec}-${idx}" onclick="checkMCQ('${sec}',${idx})">✔ Check</button></div>
+  <div class="exp" id="e-${sec}-${idx}"></div></div>`; }
+const selMap={};
+function selOpt(sec,idx,j){ if(document.querySelector(`#ck-${sec}-${idx}`).disabled) return; selMap[sec+idx]=j;
+  for(let k=0;k<4;k++) document.querySelector(`#o-${sec}-${idx}-${k}`).classList.toggle('sel',k===j); }
+function mcqList(sec){ return sec==='l1'?DATA.listening.dialogue.questions : sec==='vg'?DATA.vocabGrammar : null; }
+function checkMCQ(sec,idx){ const list = sec==='rd' ? window._rdList : mcqList(sec); const q=list[idx]; const pick=selMap[sec+idx];
+  const btn=$(`#ck-${sec}-${idx}`); if(pick===undefined){ alert('Choose an answer first!'); return; }
+  btn.disabled=true; const okAns = pick===q.answer;
+  document.querySelector(`#o-${sec}-${idx}-${q.answer}`).classList.add('right');
+  if(!okAns) document.querySelector(`#o-${sec}-${idx}-${pick}`).classList.add('wrong');
+  if(okAns) S.sc[sec==='rd'?'rd':sec]+= (sec==='vg'?1: sec==='rd'?1:1);
+  const e=$(`#e-${sec}-${idx}`); e.innerHTML=(okAns?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> The correct answer is <b>'+'ABCD'[q.answer]+'</b>. ')+esc(q.explain||''); e.classList.add('show');
+  if(sec==='l1') maybeUnlockTranscript(); hud(); }
+
+/* ---------- LISTENING 1: dialogue MCQ ---------- */
+function renderL1(){ main.innerHTML=`<div class="card"><h2 class="sec">🎧 Part 3 · Listening 1 — ${esc(DATA.listening.dialogue.title)}</h2>
+  <p class="inst">Listen to the conversation, then answer 10 questions. 1 point each. Your teacher can play the file again for a second hearing. The transcript opens after you finish all 10.</p>
+  <audio controls src="audio/dialogue.mp3"></audio>
+  ${DATA.listening.dialogue.questions.map((q,i)=>mcqHTML(q,'l1',i)).join('')}
+  <div class="transcript" id="trL1"><b>📜 Transcript</b><br>${DATA.listening.dialogue.lines.map(l=>`<b>${l.voice==='F'?'👩':'👨'}</b> ${esc(l.text)}`).join('<br>')}</div>
+  ${navBtns(true,true,'Next: Listening 2 ➡')}</div>`; }
+function maybeUnlockTranscript(){ const done=DATA.listening.dialogue.questions.every((_,i)=>$(`#ck-l1-${i}`).disabled); if(done){ $('#trL1').classList.add('show'); S.done.l1=true; } }
+
+/* ---------- LISTENING 2: gap-fill ---------- */
+function renderL2(){ const g=DATA.listening.gapfill; let n=0;
+  const body=g.script.replace(/___(\d+)___/g,(m,k)=>`<input class="gapin" id="gap${k}" autocomplete="off">`);
+  main.innerHTML=`<div class="card"><h2 class="sec">🎧 Part 4 · Listening 2 — ${esc(g.title)}</h2>
+  <p class="inst">Listen and write the missing word in each gap (1–10). 1 point each. Your teacher can play the file again for a second hearing. Press “Check all” once — your first try counts!</p>
+  <audio controls src="audio/gapfill.mp3"></audio>
+  <div class="passage">${body}</div>
+  <button class="btn" id="gapBtn" onclick="checkGaps()">✔ Check all</button>
+  <p class="verdict" id="gapMsg"></p>
+  <div class="transcript" id="trL2"><b>📜 Full text</b><br>${esc(g.fullText)}</div>
+  ${navBtns(true,true,'Next: Vocabulary & Grammar ➡')}</div>`; }
+function checkGaps(){ const g=DATA.listening.gapfill; let score=0;
+  g.answers.forEach((a,i)=>{ const inp=$(`#gap${i+1}`); const okAns=norm(inp.value)===norm(a); inp.classList.add(okAns?'ok':'no'); inp.disabled=true;
+    if(okAns) score++; else inp.value=inp.value+' → '+a; });
+  S.sc.l2=score; S.done.l2=true; $('#gapBtn').disabled=true; $('#trL2').classList.add('show');
+  $('#gapMsg').textContent=`You got ${score}/10 gaps right.`; $('#gapMsg').className='verdict '+(score>=7?'ok':'no'); hud(); }
+
+/* ---------- VOCAB & GRAMMAR ---------- */
+function renderVG(){ main.innerHTML=`<div class="card"><h2 class="sec">📚 Part 5 · Vocabulary &amp; Grammar</h2>
+  <p class="inst">30 questions about Units 1–5. Choose the best answer, then press Check for each question. 1 point each.</p>
+  ${DATA.vocabGrammar.map((q,i)=>mcqHTML(q,'vg',i)).join('')}
+  ${navBtns(true,true,'Next: Reading ➡')}</div>`; }
+
+/* ---------- READING ---------- */
+function renderRD(){ window._rdList=[]; let html=`<div class="card"><h2 class="sec">📖 Part 6 · Reading</h2>
+  <p class="inst">Read each passage and answer 10 questions. 1 point each (20 points in total).</p>`;
+  DATA.reading.forEach((p,pi)=>{ html+=`<h3 style="margin:14px 0 8px">📄 Passage ${pi+1}: ${esc(p.title)}</h3><div class="passage">${esc(p.text)}</div>`;
+    p.questions.forEach((q,qi)=>{ const gi=window._rdList.length; window._rdList.push(q); html+= (q.type==='gap') ? rdGapHTML(q,gi) : mcqHTML(q,'rd',gi); }); });
+  html+=navBtns(true,true,'Next: Writing ➡')+'</div>'; main.innerHTML=html; }
+
+function rdGapHTML(q,gi){ return `<div class="q" id="q-rd-${gi}"><div class="qq">${gi+1}. ${q.q}</div>
+  <input type="text" id="rdgap${gi}" placeholder="Write the missing word…" autocomplete="off">
+  <div style="margin-top:10px"><button class="btn small" id="rck-${gi}" onclick="checkRDGap(${gi})">✔ Check</button></div>
+  <div class="exp" id="re-${gi}"></div></div>`; }
+function checkRDGap(gi){ const q=window._rdList[gi]; const v=norm($('#rdgap'+gi).value);
+  const okAns=(q.answers||[q.answer]).some(a=>norm(a)===v);
+  $('#rck-'+gi).disabled=true; $('#rdgap'+gi).disabled=true; if(okAns) S.sc.rd++;
+  const e=$('#re-'+gi); e.innerHTML=(okAns?'✅ <b>Correct!</b> ':'❌ <b>Answer:</b> '+esc(q.answer)+'<br>')+esc(q.explain||''); e.classList.add('show'); hud(); }
+
+/* ---------- WRITING ---------- */
+function renderWR(){ const wf=DATA.writing.filter(w=>w.kind==='wordform'), tr=DATA.writing.filter(w=>w.kind==='transform');
+  const grp=(arr,off,title,inst)=>`<h3 style="margin:14px 0 8px">${title}</h3><p class="inst">${inst}</p>`+arr.map((w,k)=>{ const i=off+k; return `<div class="q"><div class="qq">${i+1}. ${esc(w.prompt)}</div>
+    <input type="text" id="wr${i}" placeholder="Write your sentence here…" autocomplete="off">
+    <div style="margin-top:10px"><button class="btn small" id="wck${i}" onclick="checkWR(${i})">✔ Check</button></div>
+    <div class="exp" id="we${i}"></div></div>`; }).join('');
+  main.innerHTML=`<div class="card"><h2 class="sec">✍️ Part 7 · Writing</h2>
+  <p class="inst">Type your answers. 1 point each. Your first Check counts!</p>
+  ${grp(wf,0,'A · Word form (5 points)','Write the correct form of the word in brackets.')}
+  ${grp(tr,5,'B · Sentence transformation (5 points)','Rewrite each sentence as instructed.')}
+  ${navBtns(true,true,'Next: Speaking ➡')}</div>`; }
+function checkWR(i){ const w=DATA.writing[i]; const v=norm($('#wr'+i).value); const okAns=(w.answers||[w.answer]).some(a=>v===norm(a));
+  $('#wck'+i).disabled=true; $('#wr'+i).disabled=true; if(okAns) S.sc.wr++;
+  const e=$('#we'+i); e.innerHTML=(okAns?'✅ <b>Correct!</b> ':'❌ <b>Answer:</b> '+esc(w.answer)+'<br>')+esc(w.explain||''); e.classList.add('show'); hud(); }
+
+/* ---------- SPEAKING (SR) ---------- */
+let recog=null;
+function simScore(target,heard){ const t=norm(target).split(' ').filter(Boolean), h=norm(heard).split(' ').filter(Boolean);
+  let i=0,j=0,m=0; while(i<t.length&&j<h.length){ if(t[i]===h[j]){m++;i++;j++;} else j++; } return t.length?Math.round(m/t.length*100):0; }
+function startRec(cb){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ cb(null,'unsupported'); return; }
+  recog=new SR(); recog.lang='en-GB'; recog.interimResults=false; recog.maxAlternatives=1;
+  recog.onresult=e=>cb(e.results[0][0].transcript,null); recog.onerror=e=>cb(null,e.error); recog.onend=()=>{};
+  try{ recog.start(); }catch(e){ cb(null,'start'); } }
+const shadowPts=new Array(15).fill(0);
+const ansPts=[0,0,0,0,0];
+function updSP(){ S.sc.sp=shadowPts.reduce((a,b)=>a+b,0)+ansPts.reduce((a,b)=>a+b,0); hud(); }
+function shadowWordHTML(w,i){ return `<div class="q"><div class="qq">🗣️ Word ${i+1}: <b>${esc(w.word)}</b> <span style="color:var(--acc)">${esc(w.ipa)}</span></div>
+  <button class="btn small alt" onclick="speak('${esc(w.word)}')">🔊 Listen</button>
+  <button class="btn small mic" id="micW${i}" onclick="doShadowWord(${i})">🎤 Read aloud</button>
+  <label style="font-weight:700;margin-left:8px"><input type="checkbox" id="selfW${i}" onchange="selfShadowWord(${i})"> I read it aloud (no microphone)</label>
+  <div class="heard" id="heardW${i}">Your voice will appear here…</div>
+  <p class="verdict" id="verdW${i}"></p></div>`; }
+function doShadowWord(i){ const btn=$('#micW'+i); btn.textContent='🎙️ Listening…'; btn.classList.add('rec');
+  startRec((txt,err)=>{ btn.textContent='🎤 Read aloud'; btn.classList.remove('rec');
+    if(txt===null){ $('#verdW'+i).textContent = err==='unsupported' ? '⚠️ This browser has no speech recognition — tick the box “I read it aloud” instead.' : '⚠️ I could not hear you. Try again!'; $('#verdW'+i).className='verdict no'; return; }
+    const sc=simScore(DATA.speaking.shadowWords[i].word,txt); $('#heardW'+i).textContent='You said: “'+txt+'” — match: '+sc+'%';
+    shadowPts[i]= sc>=80?1:0;
+    $('#verdW'+i).textContent = shadowPts[i]?'🌟 Well said! +1 point' : '💪 Listen to the model and try again!';
+    $('#verdW'+i).className='verdict '+(shadowPts[i]?'ok':'no'); updSP(); }); }
+function selfShadowWord(i){ shadowPts[i] = $('#selfW'+i).checked?1:0; updSP(); }
+function shadowHTML(s,i){ return `<div class="q"><div class="qq">🗣️ Sentence ${i+1}: “${esc(s)}”</div>
+  <button class="btn small alt" onclick="speak(\`${s.replace(/`/g,'')}\`)">🔊 Listen</button>
+  <button class="btn small mic" id="micS${i}" onclick="doShadow(${i})">🎤 Read aloud</button>
+  <label style="font-weight:700;margin-left:8px"><input type="checkbox" id="selfS${i}" onchange="selfShadow(${i})"> I read it aloud (no microphone)</label>
+  <div class="heard" id="heardS${i}">Your voice will appear here…</div>
+  <p class="verdict" id="verdS${i}"></p></div>`; }
+function doShadow(i){ const btn=$('#micS'+i); btn.textContent='🎙️ Listening…'; btn.classList.add('rec');
+  startRec((txt,err)=>{ btn.textContent='🎤 Read aloud'; btn.classList.remove('rec');
+    if(txt===null){ $('#verdS'+i).textContent = err==='unsupported' ? '⚠️ This browser has no speech recognition — tick the box “I read it aloud” instead.' : '⚠️ I could not hear you. Try again!'; $('#verdS'+i).className='verdict no'; return; }
+    const sc=simScore(DATA.speaking.shadow[i],txt); $('#heardS'+i).textContent='You said: “'+txt+'” — match: '+sc+'%';
+    shadowPts[10+i]= sc>=70?1:0;
+    $('#verdS'+i).textContent = shadowPts[10+i]?'🌟 Excellent! +1 point' : '💪 Listen to the model and try again!';
+    $('#verdS'+i).className='verdict '+(shadowPts[10+i]?'ok':'no'); updSP(); }); }
+function selfShadow(i){ shadowPts[10+i] = $('#selfS'+i).checked?1:0; updSP(); }
+function ansHTML(a,i){ return `<div class="q"><div class="qq">🎙️ Question ${i+1}: ${esc(a.q)}</div>
+  <p style="font-weight:600;margin:8px 0">${a.useful.map(u=>`<span class="pill">${esc(u)}</span>`).join('')}</p>
+  <button class="btn small alt" onclick="$('#ansM${i}').classList.toggle('show')">📖 Show / Hide model answer</button>
+  <div class="modelbox" id="ansM${i}">${esc(a.model)}</div>
+  <div style="margin-top:12px"><button class="btn mic" id="micA${i}" onclick="doAnswer(${i})">🎤 Answer aloud</button></div>
+  <div class="heard" id="heardA${i}">Your answer will appear here as text…</div>
+  <p class="verdict" id="verdA${i}"></p>
+  <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">⌨️ No microphone? Type your answer instead</summary>
+  <textarea id="ansT${i}" rows="3" placeholder="Type your answer…"></textarea>
+  <button class="btn small" style="margin-top:8px" onclick="typeAnswer(${i})">✔ Count my words</button></details></div>`; }
+function scoreAnswer(i,txt){ const words=norm(txt).split(' ').filter(Boolean).length;
+  ansPts[i]= words>=5?1:0;
+  $('#heardA'+i).textContent='You said: “'+txt+'” — '+words+' words';
+  $('#verdA'+i).textContent = ansPts[i] ? '✅ Good answer! +1 point' : '💪 Try to say at least 5 words.';
+  $('#verdA'+i).className='verdict '+(ansPts[i]?'ok':'no'); updSP(); }
+function doAnswer(i){ const btn=$('#micA'+i); btn.textContent='🎙️ Listening…'; btn.classList.add('rec');
+  if(recog){ try{recog.stop();}catch(e){} }
+  startRec((txt,err)=>{ btn.textContent='🎤 Answer aloud'; btn.classList.remove('rec');
+    if(txt===null){ $('#verdA'+i).textContent='⚠️ Speech recognition is not available here — please type your answer below instead.'; $('#verdA'+i).className='verdict no'; return; }
+    scoreAnswer(i,txt); }); }
+function typeAnswer(i){ const v=$('#ansT'+i).value; scoreAnswer(i,v); }
+function renderSP(){ main.innerHTML=`<div class="card"><h2 class="sec">🎤 Part 8 · Speaking</h2>
+  <p class="inst"><b>Task 1a — Shadow the words (10 points).</b> Listen, then read each word aloud. 1 point per word.<br>
+  <b>Task 1b — Shadow the sentences (5 points).</b> Listen, then read each sentence aloud. 1 point per sentence.<br>
+  <b>Task 2 — Answer the questions (5 points).</b> Answer each question aloud in at least 5 words. Your words appear on screen. 1 point per answer.</p>
+  <h3 style="margin:14px 0 8px">Task 1a · Shadow the words</h3>
+  ${DATA.speaking.shadowWords.map((w,i)=>shadowWordHTML(w,i)).join('')}
+  <h3 style="margin:14px 0 8px">Task 1b · Shadow the sentences</h3>
+  ${DATA.speaking.shadow.map((s,i)=>shadowHTML(s,i)).join('')}
+  <h3 style="margin:14px 0 8px">Task 2 · Answer the questions</h3>
+  ${DATA.speaking.answers.map((a,i)=>ansHTML(a,i)).join('')}
+  ${navBtns(true,true,'Finish: My Report Card 🏆')}</div>`; }
+
+/* ---------- REPORT ---------- */
+function renderReport(){ S.done.sp=true; const t=total();
+  const rows=[['🎧 Listening 1 (dialogue)',S.sc.l1,10],['🎧 Listening 2 (gap-fill)',S.sc.l2,10],['📚 Vocabulary & Grammar',S.sc.vg,30],['📖 Reading',S.sc.rd,20],['✍️ Writing',S.sc.wr,10],['🎤 Speaking',S.sc.sp,20]];
+  main.innerHTML=`<div class="card"><h2 class="sec" style="text-align:center">🏆 REPORT CARD</h2>
+  <p class="inst" style="text-align:center">Game ${DATA.meta.n}: ${esc(DATA.meta.title)} · Global Success 10, Units 1–5 · End of Semester 1</p>
+  <p style="text-align:center;font-weight:800;font-size:1.15rem">👤 ${esc(S.name||'Player')}</p>
+  <div class="scorebig">${t}/100</div>
+  <p style="text-align:center;font-weight:800">${t>=90?'🌟 OUTSTANDING! You are a true explorer!':t>=75?'🎉 GREAT JOB! Almost perfect!':t>=60?'👍 GOOD! Review the tricky parts and try again!':t>=40?'💪 KEEP GOING! Replay the flashcards and listen again!':'🌱 GOOD START! Play again — practice makes perfect!'}</p>
+  <table class="rep"><tr><th>Part</th><th>Score</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}/${r[2]}</td></tr>`).join('')}</table>
+  <p class="inst">📸 Take a screenshot of this report card and send it to your teacher.<br>💾 Your recovery code (keep it to continue later on any device):</p>
+  <div class="codebox">${makeCode()}</div>
+  <div class="nav"><button class="btn alt" onclick="if(confirm('Play again from the start?')){S=freshState();fcSeen.clear();shadowPts.fill(0);ansPts.fill(0);hud();go(0);}">🔁 Play again</button></div></div>`; }
+
+document.title = 'Game ' + DATA.meta.n + ': ' + DATA.meta.title + ' — Grade 10 Review · Units 1–5';
+$('#gameTitle').textContent = '🎮 Game ' + DATA.meta.n + ' · ' + DATA.meta.title;
+$('#gameSub').textContent = DATA.meta.theme + ' · Global Success 10 · Units 1–5 · ' + (DATA.meta.level||'');
+hud(); renderStart();
+</script>
+</body>
+</html>
