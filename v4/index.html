@@ -149,11 +149,11 @@ function restore(){ const v=$('#inCode').value.trim(); const m=$('#startMsg');
 let fcIdx=0; const fcSeen=new Set();
 function renderFC(){ fcIdx=0; fcSeen.clear();
   main.innerHTML=`<div class="card"><h2 class="sec">🃏 Part 1 · Flashcards — Guess the word!</h2>
-  <p class="inst">Look at the picture and read the clue. Say the word aloud, then tap the card to check. Flip all 20 cards to unlock the next part. (<span id="fcCount">0</span>/20 flipped)</p>
+  <p class="inst">Look at the picture and read the clue. Say the word aloud, then tap the card to check. Go to Grammar Review whenever you're ready. (<span id="fcCount">0</span>/20 flipped)</p>
   <div class="fcdeck"><div class="fc-card" id="fcCard" onclick="flipDeck()"><div class="fc-in" id="fcIn"></div></div>
   <div class="fcnav"><button class="btn alt" onclick="fcMove(-1)">⬅ Previous</button><button class="btn alt" onclick="flipDeck()">🔄 Flip</button><button class="btn alt" onclick="fcMove(1)">Next ➡</button></div>
   <p class="inst" id="fcProg"></p>
-  <div class="nav"><button class="btn" id="fcNext" disabled onclick="go(2)">Next: Grammar Review 📚</button></div></div>`;
+  <div class="nav"><button class="btn" id="fcNext" onclick="go(2)">Next: Grammar Review 📚</button></div></div>`;
   drawDeck(); }
 function drawDeck(){ const f=DATA.flashcards[fcIdx];
   $('#fcIn').innerHTML=`<div class="fc-f"><img src="img/fc${String(fcIdx+1).padStart(2,'0')}.jpg" alt=""><div class="fc-hint">💡 ${esc(f.hint)}</div><div class="tap">TAP TO FLIP 👆</div></div>
@@ -163,7 +163,7 @@ function drawDeck(){ const f=DATA.flashcards[fcIdx];
   $('#fcCard').classList.remove('flip');
   $('#fcProg').textContent='Card '+(fcIdx+1)+' of 20 · '+(f.unit||'');
   $('#fcCount').textContent=fcSeen.size; }
-function flipDeck(){ const el=$('#fcCard'); el.classList.toggle('flip'); if(el.classList.contains('flip')){ fcSeen.add(fcIdx); $('#fcCount').textContent=fcSeen.size; if(fcSeen.size>=20){ S.fcDone=true; $('#fcNext').disabled=false; } } hud(); }
+function flipDeck(){ const el=$('#fcCard'); el.classList.toggle('flip'); if(el.classList.contains('flip')){ fcSeen.add(fcIdx); $('#fcCount').textContent=fcSeen.size; if(fcSeen.size>=20){ S.fcDone=true; } } hud(); }
 function fcMove(d){ fcIdx=(fcIdx+d+DATA.flashcards.length)%DATA.flashcards.length; drawDeck(); }
 
 /* ---------- GRAMMAR REVIEW ---------- */
